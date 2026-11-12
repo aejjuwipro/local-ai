@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+langgraph
+langchain
+langchain-ollama
+ollama
+qdrant-client
+mcp[cli]>=1.28,<2
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+pypdf
+python-docx
+watchdog
+pytest
