@@ -58,7 +58,7 @@ Open WebUI settings are intentionally not changed automatically by this implemen
 1. Resolve and validate the project; resolve any selected document IDs against that project.
 2. Build the allowed current-version ID set from SQLite.
 3. Call LangChain `OllamaEmbeddings.embed_query`, then Qdrant `query_points` with mandatory project and version filters.
-4. Run the local evidence gate on the small candidate set. Candidate IDs are stable document/version/chunk identifiers; untrusted document text is treated as data.
+4. Run the local evidence gate on the top three complete candidates by default. The model returns compact integer passage indexes rather than repeating long evidence IDs; the service maps only valid indexes back to the stable document/version/chunk IDs. Thinking is disabled and verifier output is capped. Untrusted document text is treated as data.
 5. If evidence remains, use the local chat model. If no evidence remains, abstain instead of answering from other projects or unsupported model knowledge. Do not expose the current shared-workspace MCP tools to project document queries because their root is not project-specific.
 6. Return the direct answer, citations, project ID, document IDs, evidence IDs, LangChain methods used, and MCP tools actually used. Do not return hidden chain-of-thought.
 

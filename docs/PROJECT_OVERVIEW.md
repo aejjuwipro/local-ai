@@ -1,7 +1,7 @@
 # Local AI project overview
 
 **Audience:** project owners, contributors, and people setting up or reviewing the system.  
-**Current milestone:** project-scoped RAG with CI quality gates, deployment packaging, operational metrics/reporting, and reusable Jenkins CI/CD configuration.
+**Current milestone:** project-scoped RAG with bounded evidence verification, CI quality gates, deployment packaging, operational metrics/reporting, and reusable Jenkins CI/CD configuration.
 **Last updated:** 2026-11-13.
 
 This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md). The [readiness checklist](PROJECT_STATUS.md) records live endpoint results and pending work. Future modularity, CI/CD, reporting, monitoring, and performance work is tracked in the [engineering roadmap](ENGINEERING_ROADMAP.md).
@@ -98,7 +98,7 @@ local-ai/
 | `app/observability/metrics.py` | Thread-safe low-cardinality Prometheus exposition | HTTP monitoring and RAG/ingestion instrumentation |
 | `app/retrieval/store.py` | Qdrant collection, versioned points, scoped search and deletion | Yes |
 | `app/workflows/project_rag.py` | LangGraph retrieve → verify → answer workflow | Yes |
-| `app/workflows/evidence.py` | Local Ollama structured support/injection classification | Yes |
+| `app/workflows/evidence.py` | Local Ollama structured support/injection classification for a bounded top-three passage set | Yes |
 | `app/workflows/mcp_tools.py` | MCP discovery/call loop with a read-only allowlist | No, not for uploaded-project RAG |
 | `app/workflows/rag.py` | Earlier shared-workspace RAG graph that can call MCP tools | Not used by current project endpoints |
 | `mcp-servers/restricted-dev/server.py` | Read-only tools rooted at the shared `projects/` workspace | Separate workspace workflow |
@@ -188,3 +188,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added a non-root API image, isolated deployment Compose stack, CI image build, and semantic-tag GHCR publishing workflow. Compose config validates locally; image build and GHCR publication await Docker runner access and a GitHub remote. See the [deployment guide](DEPLOYMENT.md) and [M2 report](reports/2026-11-13-m2-container-delivery.md). |
 | 2026-11-13 | Added authenticated Prometheus metrics, a privacy-conscious API/RAG latency report generator, unit coverage, and operations instructions. See the [M3 report](reports/2026-11-13-m3-operations.md). |
 | 2026-11-13 | Added a separate reusable Jenkins controller/agent stack, isolated TLS build daemon, generic SCM pipeline, report archival, and release-tag registry publishing. See the [Jenkins guide](JENKINS.md) and [M4 report](reports/2026-11-13-m4-jenkins.md). |
+| 2026-11-13 | Reduced CPU-only Ollama evidence-verification timeouts with compact passage indexes, bounded no-thinking classification/answer generation, and live checks for direct, non-streaming, and streaming chat. All three pass on port 8000. See the [M5 report](reports/2026-11-13-m5-rag-reliability.md). |

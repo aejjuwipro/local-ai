@@ -1,6 +1,6 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending; M4 Jenkins configuration implemented, live runtime pending Docker/SCM setup
+**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending; M4 Jenkins base pipeline implemented; M5 RAG evidence timeout fixed and live-verified on active API port 8000; M6 full Jenkins deploy/monitor loop planned
 **Last updated:** 2026-11-13
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
@@ -52,14 +52,23 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 
 **Implemented:** added a separate reusable Jenkins LTS controller stack, opt-in Python 3.13 WebSocket agent, private TLS Docker-in-Docker build service, generic repository `Jenkinsfile`, and setup/onboarding guide. The pipeline publishes semantic version tags only when a generic registry and Jenkins credential ID are configured. See [`docs/JENKINS.md`](JENKINS.md) and the [M4 report](reports/2026-11-13-m4-jenkins.md). This workspace has no accessible Docker daemon or configured Git remote, so service startup, agent connection, SCM checkout, and registry push remain pending on the user's Docker host and selected SCM.
 
-### M5 — End-to-end Jenkins deploy, test, and monitor loop
+### M5 — CPU-friendly RAG evidence verification and answer generation
+
+- Bound evidence classification to a small number of complete retrieved passages and use compact, validated passage indexes.
+- Disable model thinking for evidence classification and direct answer generation; cap generated tokens for both calls.
+- Preserve fail-closed behavior, injection classification, project/version filters, and source attribution.
+- Verify direct project chat and OpenAI-compatible non-streaming/streaming chat against the existing indexed knowledge document.
+
+**Implemented:** the original five-passage/long-ID verifier timed out on the CPU-only local model. It now checks the top three full passages using integer indexes, `think=False`, deterministic output, and a bounded JSON response. Answer generation also disables thinking and caps output. Direct project chat, OpenAI-compatible non-streaming, and streaming requests all passed on active port 8000 with one source. Unit suite: 43 passed. See the [M5 report](reports/2026-11-13-m5-rag-reliability.md) and [live readiness checklist](PROJECT_STATUS.md).
+
+### M6 — End-to-end Jenkins deploy, test, and monitor loop
 
 - Extend Jenkins from branch test/build and tag publish to a gated remote Docker Compose deployment.
 - Run post-deploy liveness/readiness, project model discovery, and an evidence-backed RAG smoke check; archive test, coverage, performance, and deployment reports.
 - Roll back to the prior image tag when post-deploy health or RAG checks fail.
 - Keep deployment disabled until the repository remote, registry, SSH target/credential, runtime configuration, and deployment approval policy are configured.
 
-**Status:** planned. The M4 controller page responds locally, but authenticated job/agent state and a pipeline run have not been verified. Live API checks found health/readiness/model catalog/metrics available; RAG evidence verification timed out and returned no sources, so M5 must include an evidence-aware gate. Current results and required inputs are in [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
+**Status:** planned. The M4 Jenkins controller, agent, and DinD containers are running, but authenticated job/agent state and a pipeline run have not been verified. The RAG path now passes live smoke checks on port 8000. Current results and required inputs are in [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 ## Report and commit convention
 

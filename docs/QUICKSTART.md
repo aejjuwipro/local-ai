@@ -121,6 +121,7 @@ Leave out `document_ids` to search all currently indexed documents in that proje
 | Project model is not listed | Create a project, refresh Open WebUI's model list, and check `GET /v1/models` in Swagger/HTTP client with bearer authentication. |
 | Upload reports failed | Check file type/size and per-file status; verify Ollama embeddings and Qdrant readiness. |
 | Answer says evidence is insufficient | Check indexed status, ask a question covered by the selected files, or limit/select the intended documents. |
+| Chat returns `verification_failed` or no sources | Restart the API after updating the code, confirm Ollama is reachable, and inspect `evidence_status`. A 200 response can be a safe abstention rather than a grounded answer. |
 
 ## Related project guides
 

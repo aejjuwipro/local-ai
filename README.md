@@ -104,7 +104,7 @@ Open WebUI discovers one model per project from `GET /v1/models`. It sends chat 
 - SQLite tracks projects, document paths, checksums, versions, status, and original-file locations.
 - Qdrant stores individually identified chunks tagged with project, document, and version IDs. Queries filter by project and current version; legacy unscoped vectors are not included.
 - LangChain `OllamaEmbeddings.embed_documents` creates document vectors and `embed_query` creates query vectors. The Qdrant client applies project/version filters.
-- A local Ollama evidence check filters candidate passages for direct support and likely instruction injection before answer generation. It is a model-based safeguard, not a formal proof of correctness.
+- A local Ollama evidence check classifies up to three retrieved passages for direct support and likely instruction injection before answer generation. Thinking is disabled and output is bounded for local CPU use. It is a model-based safeguard, not a formal proof of correctness; verify `evidence_status` and sources in the API response.
 - The existing MCP tools are read-only and scoped to the shared `projects/` workspace. Project document queries do not invoke them because that workspace is not the selected project's uploaded documents.
 - Unscoped legacy document and chat API routes return `410 Gone`; use the project-scoped API routes.
 

@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     chunk_size: int = Field(default=1_000, gt=0, le=10_000)
     chunk_overlap: int = Field(default=150, ge=0)
     retrieval_limit: int = Field(default=5, ge=1, le=20)
+    evidence_candidate_limit: int = Field(default=3, ge=1, le=5)
+    evidence_output_tokens: int = Field(default=128, ge=32, le=512)
+    answer_output_tokens: int = Field(default=512, ge=64, le=2_048)
     max_document_chars: int = Field(default=200_000, gt=0, le=200_000)
     mcp_server_path: Path = PROJECT_ROOT / "mcp-servers" / "restricted-dev" / "server.py"
     local_ai_api_key: SecretStr | None = None

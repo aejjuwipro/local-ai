@@ -71,9 +71,15 @@ def build_project_rag_graph():
         if state.get("system_prompt"):
             system_prompt += f"\n\nOpen WebUI system instructions:\n{state['system_prompt'][:8_000]}"
 
+        settings = get_settings()
         response = await asyncio.to_thread(
             get_ollama_client().chat,
-            model=get_settings().ollama_chat_model,
+            model=settings.ollama_chat_model,
+            think=False,
+            options={
+                "temperature": 0,
+                "num_predict": settings.answer_output_tokens,
+            },
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -98,7 +104,7 @@ def build_project_rag_graph():
                 }
             )
         return {
-            "answer": response["message"]["content"],
+            "answer": response.message.content,
             "sources": sources,
             "mcp_tools_used": [],
             "langchain_methods_used": [
