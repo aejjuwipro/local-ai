@@ -27,6 +27,12 @@ pip install -r requirements.txt
 
 If the project environment already exists, activate it with `source .venv/bin/activate` instead of recreating it.
 
+For contributor tools, install `requirements-dev.txt` instead; it includes the runtime requirements plus pytest, coverage, and Ruff:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
 Configure the runtime through environment variables or the local `.env` file. Set `LOCAL_AI_API_KEY` to a private, locally generated value before starting the API. If Qdrant requires authentication, set `QDRANT_API_KEY` to the matching local Qdrant key. Do not commit `.env`, share the API key, or paste secrets into screenshots or support messages. Other settings and defaults are in `app/core/config.py`.
 
 Start Qdrant using the existing local Docker setup if it is not already running:
@@ -114,5 +120,7 @@ Run the tests from the repository root:
 ```bash
 .venv/bin/python -m pytest -q
 ```
+
+CI runs syntax checks, Ruff, and tests with coverage. Each run uploads JUnit and coverage XML reports as a GitHub Actions artifact. See the [engineering roadmap](docs/ENGINEERING_ROADMAP.md) for the milestone reporting convention.
 
 Tests that start an MCP subprocess may need to be run in an environment that permits local process communication.

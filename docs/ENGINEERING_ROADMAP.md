@@ -1,6 +1,6 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** implementation in progress  
+**Status:** M1 complete; M2 implementation in progress
 **Last updated:** 2026-11-13
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
@@ -15,6 +15,8 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 - Establish a test/coverage baseline and record results in a dated milestone report.
 
 **Acceptance:** CI installs from declared dependency files, all tests pass without Ollama/Qdrant services unless explicitly marked integration tests, reports are uploaded even on failure, and the baseline is checked in.
+
+**Completed:** runtime and development dependencies are separated; Ruff/pytest settings are declared; GitHub Actions runs compile, lint, coverage-enabled tests, and always uploads JUnit/coverage artifacts. The MCP workflow unit test mocks stdio transport so CI does not launch a server process. Local results are recorded in [`docs/reports/2026-11-13-m1-engineering-quality.md`](reports/2026-11-13-m1-engineering-quality.md).
 
 ### M2 — Portable container and release delivery
 

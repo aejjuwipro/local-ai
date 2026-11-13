@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Create report directory
+        run: mkdir -p reports
+      - name: Check Python syntax
+        run: python -m compileall -q app scripts mcp-servers/restricted-dev/server.py
+      - name: Lint
+        run: ruff check app tests scripts mcp-servers/restricted-dev/server.py
+      - name: Run tests with coverage and machine-readable reports
+        run: >-
+          pytest -q
+          --cov=app
+          --cov-report=term-missing
+          --cov-report=xml:reports/coverage.xml
+          --junitxml=reports/junit.xml
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ github.run_number }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 30

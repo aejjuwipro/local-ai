@@ -52,6 +52,7 @@ local-ai/
 │   └── main.py              FastAPI app and bearer-key middleware
 ├── agents/                  agent experiments and their local environment
 ├── docs/                    implementation plan and this project overview
+├── .github/workflows/       GitHub Actions quality and release pipelines
 ├── mcp-servers/
 │   └── restricted-dev/      read-only MCP server for the shared projects workspace
 ├── projects/                shared workspace exposed by the restricted MCP server
@@ -61,6 +62,8 @@ local-ai/
 ├── data/                    ignored runtime database, uploaded originals, and Qdrant files
 ├── docker-compose.yml       local Docker service configuration
 ├── requirements.txt         Python application dependencies
+├── requirements-dev.txt     test, coverage, and lint dependencies
+├── pyproject.toml           Ruff configuration
 └── README.md                end-user install and usage guide
 ```
 
@@ -156,3 +159,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Restored the README as an end-user setup and usage guide. |
 | 2026-11-13 | Added this shareable module map and in-action workflow walkthrough. |
 | 2026-11-13 | Added a step-by-step quickstart for project creation, document/ZIP ingestion, and Open WebUI querying. Documented that Open WebUI chat uploads are not yet connected to the ingestion API and that this is RAG indexing, not model fine-tuning. |
+| 2026-11-13 | Added runtime/development dependency separation, deterministic MCP workflow unit coverage, and GitHub Actions CI with syntax/lint/test/coverage reports. Local results are in the [M1 report](reports/2026-11-13-m1-engineering-quality.md). |

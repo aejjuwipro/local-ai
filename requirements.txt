@@ -13,4 +13,3 @@ python-multipart
 pypdf
 python-docx
 watchdog
-pytest
