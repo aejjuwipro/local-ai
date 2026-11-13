@@ -4,6 +4,8 @@ A local document question-answering platform for Windows 11 with WSL2 Ubuntu. It
 
 Each project has its own model in Open WebUI. Documents are tracked separately by project, relative path, checksum, and version. Retrieval is restricted to the selected project's current document versions, and uploaded originals are retained under `data/project_documents/`.
 
+For a module map, architecture diagram, and step-by-step view of ingestion and query workflows, see the [project overview](docs/PROJECT_OVERVIEW.md). The [implementation plan](docs/PROJECT_RAG_PLAN.md) records API routes, processing decisions, MCP tools, and LangChain methods.
+
 ## What you need
 
 - WSL2 Ubuntu with Python 3.13 and Docker Engine.

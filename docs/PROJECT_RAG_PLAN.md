@@ -6,6 +6,8 @@ Allow a user to create a project, add one document, multiple documents, or a ZIP
 
 Answers should be concise, cite the exact project document(s), and say when the selected documents do not contain enough evidence. The upload/query API is the supported workflow; the Open WebUI model selector will expose one model per project.
 
+For the current repository map, module responsibilities, and a walkthrough of the workflow in action, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). Update that overview in the same change as every milestone that changes user-facing behavior, architecture, integrations, or security boundaries.
+
 ## Design decisions
 
 1. **SQLite tracks project and document lifecycle.** Project IDs, document IDs, source paths, content hashes, version IDs, indexing state, chunk counts, original-file storage paths, and timestamps are stored locally. SQLite is in the Python standard library; no database dependency is added. Original uploads are retained independently below `data/project_documents/{project_id}/{document_id}/{version_id}/...`; re-uploads preserve prior version files.
