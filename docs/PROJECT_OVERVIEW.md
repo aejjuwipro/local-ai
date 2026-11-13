@@ -1,7 +1,7 @@
 # Local AI project overview
 
 **Audience:** project owners, contributors, and people setting up or reviewing the system.  
-**Current milestone:** project-scoped RAG with CI quality gates, deployment packaging, and operational metrics/reporting.
+**Current milestone:** project-scoped RAG with CI quality gates, deployment packaging, operational metrics/reporting, and reusable Jenkins CI/CD configuration.
 **Last updated:** 2026-11-13.
 
 This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md). Future modularity, CI/CD, reporting, monitoring, and performance work is tracked in the [engineering roadmap](ENGINEERING_ROADMAP.md).
@@ -32,6 +32,11 @@ flowchart LR
     ANSWER --> API
 
     MCP[Restricted workspace MCP server] -. separate shared-workspace workflow .-> TOOLS[Read-only workspace tools]
+
+    REPO[Git repository] -->|SCM checkout| AGENT[Jenkins Python 3.13 agent]
+    AGENT -->|syntax, lint, tests, reports| CI[CI pipeline]
+    AGENT -->|TLS Docker API| DIND[Private Docker-in-Docker]
+    DIND -->|release tag push| REG[Configured container registry]
 ```
 
 For project-document questions, the project ID and current document-version IDs are resolved from SQLite before retrieval. Qdrant receives both filters. The project RAG graph does not invoke the workspace MCP tools: their root is shared `projects/`, not the uploaded documents for the selected project.
@@ -53,8 +58,11 @@ local-ai/
 │   └── main.py              FastAPI app and bearer-key middleware
 ├── agents/                  agent experiments and their local environment
 ├── docs/                    user guides, design plans, milestone reports
+│   └── JENKINS.md           shared Jenkins setup and future-project onboarding
 ├── .github/workflows/       GitHub Actions quality and release pipelines
+├── Jenkinsfile              SCM-based Jenkins quality, image build, and release pipeline
 ├── deploy/                  Docker Compose deployment stack for another machine
+│   └── jenkins/              Reusable Jenkins controller, agent, and isolated build daemon
 ├── Dockerfile               non-root API image
 ├── mcp-servers/
 │   └── restricted-dev/      read-only MCP server for the shared projects workspace
@@ -69,6 +77,7 @@ local-ai/
 ├── requirements.txt         Python application dependencies
 ├── requirements-dev.txt     test, coverage, and lint dependencies
 ├── pyproject.toml           Ruff configuration
+├── pytest.ini               test defaults
 └── README.md                end-user install and usage guide
 ```
 
@@ -98,6 +107,8 @@ local-ai/
 | `Dockerfile` | Builds the API runtime image as a non-root user | Deployment only; local WSL runner remains available |
 | `deploy/compose.yaml` | Runs the API and Qdrant with persistent volumes on a private Docker network | Deployment only; separate from existing local Compose |
 | `monitoring/prometheus.example.yml` | Authenticated Prometheus scrape target example | Operations |
+| `Jenkinsfile` | Jenkins pipeline for Python checks, report archival, image build, and generic registry release | CI/CD |
+| `deploy/jenkins/compose.yaml` | Separate shared Jenkins controller, optional agent, and TLS Docker-in-Docker daemon | CI/CD operations |
 
 ## See the workflow in action
 
@@ -150,6 +161,10 @@ LangGraph is used directly in both workflow modules. The current project graph i
 
 The restricted server exposes these read-only tools: `workspace_info`, `list_files`, `read_file`, `search_source`, `git_status`, `git_diff`, and `git_log`. The MCP client workflow in `app/workflows/mcp_tools.py` discovers those tools, applies an allowlist, caps calls/output, and passes them to Ollama's native tool-call interface. It is not currently a LangChain tool adapter. These MCP tools are kept out of project-document queries to preserve project isolation.
 
+### Jenkins CI/CD
+
+The reusable controller stack is in `deploy/jenkins/`, separate from the Local AI runtime. It schedules repository `Jenkinsfile` jobs only on a `python-3.13-docker` agent; image builds use a TLS-protected Docker-in-Docker service on a private network. The setup guide covers onboarding and shared use by future repositories. Jenkins CI has no MCP calls and makes no changes to the LangGraph/LangChain request workflow.
+
 ## Data boundaries and limitations
 
 - SQLite stores project metadata, document records, version history, and each original's relative storage path.
@@ -172,3 +187,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added runtime/development dependency separation, deterministic MCP workflow unit coverage, and GitHub Actions CI with syntax/lint/test/coverage reports. Local results are in the [M1 report](reports/2026-11-13-m1-engineering-quality.md). |
 | 2026-11-13 | Added a non-root API image, isolated deployment Compose stack, CI image build, and semantic-tag GHCR publishing workflow. Compose config validates locally; image build and GHCR publication await Docker runner access and a GitHub remote. See the [deployment guide](DEPLOYMENT.md) and [M2 report](reports/2026-11-13-m2-container-delivery.md). |
 | 2026-11-13 | Added authenticated Prometheus metrics, a privacy-conscious API/RAG latency report generator, unit coverage, and operations instructions. See the [M3 report](reports/2026-11-13-m3-operations.md). |
+| 2026-11-13 | Added a separate reusable Jenkins controller/agent stack, isolated TLS build daemon, generic SCM pipeline, report archival, and release-tag registry publishing. See the [Jenkins guide](JENKINS.md) and [M4 report](reports/2026-11-13-m4-jenkins.md). |

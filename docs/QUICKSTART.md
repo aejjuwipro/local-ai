@@ -128,4 +128,5 @@ Leave out `document_ids` to search all currently indexed documents in that proje
 - [Architecture and module walkthrough](PROJECT_OVERVIEW.md)
 - [Detailed design and implementation plan](PROJECT_RAG_PLAN.md)
 - [Deployment to another machine](DEPLOYMENT.md)
+- [Reusable Jenkins CI/CD setup](JENKINS.md)
 - [Monitoring and performance reports](OPERATIONS.md)

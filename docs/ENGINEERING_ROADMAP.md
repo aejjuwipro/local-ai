@@ -1,6 +1,6 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending
+**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending; M4 Jenkins configuration implemented, live runtime pending Docker/SCM setup
 **Last updated:** 2026-11-13
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
@@ -40,6 +40,18 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 
 **Implemented:** standard-library Prometheus exposition at authenticated `/metrics`, request/RAG/ingestion counters and histograms, a Prometheus scrape example, and `scripts/performance_report.py` for health/readiness/model discovery with optional end-to-end project RAG timing. Unit results and runtime validation limits are in the [M3 report](reports/2026-11-13-m3-operations.md). A live latency baseline still needs the deployment's API, Ollama, Qdrant, and project documents.
 
+### M4 — Shared Jenkins controller and project pipeline
+
+- Provide a reusable Jenkins controller deployment independent of any one project.
+- Keep builds on a labeled Python 3.13 agent; do not mount the host Docker socket into Jenkins.
+- Provide a TLS-protected Docker-in-Docker build daemon on a private Compose network for image builds.
+- Add a repository `Jenkinsfile` that runs syntax/lint/tests, archives JUnit/coverage reports, builds the API image, and publishes release tags to a configured generic container registry.
+- Document first-run setup, agent registration, project onboarding, SCM/registry credentials, and how future projects reuse the controller.
+
+**Acceptance:** Jenkins Compose validates, repository tests stay green, the pipeline uses only Jenkins credential IDs and no GitHub-specific step, reports archive in Jenkins, and no host Docker socket or DIND port is exposed. Actual Jenkins runtime verification is pending a Docker host with access to this repository.
+
+**Implemented:** added a separate reusable Jenkins LTS controller stack, opt-in Python 3.13 WebSocket agent, private TLS Docker-in-Docker build service, generic repository `Jenkinsfile`, and setup/onboarding guide. The pipeline publishes semantic version tags only when a generic registry and Jenkins credential ID are configured. See [`docs/JENKINS.md`](JENKINS.md) and the [M4 report](reports/2026-11-13-m4-jenkins.md). This workspace has no accessible Docker daemon or configured Git remote, so service startup, agent connection, SCM checkout, and registry push remain pending on the user's Docker host and selected SCM.
+
 ## Report and commit convention
 
 1. Before implementation, record the milestone scope and acceptance criteria here.
@@ -54,4 +66,5 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 - Project-document RAG is isolated by project/document version; the existing shared-workspace MCP tools remain outside that query graph.
 - CI unit tests should mock Ollama/Qdrant. Live integration and performance runs are opt-in because they depend on local services, model availability, hardware, and documents.
 - The repository currently has no configured Git remote. GitHub workflows can be prepared locally, but GitHub-hosted CI and GHCR publication only start after the repository is pushed to a GitHub remote with package permissions enabled.
+- Jenkins is an independent CI/CD option and can be reused across repositories. The agent still needs a Git remote reachable from its Docker network; Jenkins uses standard SCM checkout and generic registry credential IDs. Its privileged DIND daemon is isolated from the WSL host socket but should run trusted builds only.
 - The only Docker Compose service currently defined is Qdrant. Deployment packaging is a separate path and will not silently replace the existing local setup.

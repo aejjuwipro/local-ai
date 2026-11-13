@@ -8,6 +8,8 @@ For a module map, architecture diagram, and step-by-step view of ingestion and q
 
 For live service metrics and reproducible latency reports, see the [operations guide](docs/OPERATIONS.md).
 
+For the reusable Jenkins controller, shared build-agent setup, pipeline onboarding, and release credentials, see the [Jenkins CI/CD guide](docs/JENKINS.md). Jenkins is deployed separately from the Local AI application services.
+
 ## What you need
 
 - WSL2 Ubuntu with Python 3.13 and Docker Engine.

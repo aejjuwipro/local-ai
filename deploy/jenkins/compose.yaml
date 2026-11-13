@@ -1,0 +1,78 @@
+name: local-ai-jenkins
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    restart: unless-stopped
+    ports:
+      # Keep the controller local to this machine by default. Put a trusted
+      # reverse proxy in front of it if remote browser access is required.
+      - "${JENKINS_HTTP_BIND:-127.0.0.1}:${JENKINS_HTTP_PORT:-8081}:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks:
+      - jenkins_build
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  docker:
+    image: docker:29-dind
+    restart: unless-stopped
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: /certs
+    volumes:
+      - docker_certs:/certs/client
+      - docker_data:/var/lib/docker
+    command: ["--storage-driver=overlay2"]
+    networks:
+      jenkins_build:
+        aliases:
+          - docker
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    profiles:
+      - build-agent
+
+  agent:
+    build:
+      context: ./agent
+    restart: unless-stopped
+    depends_on:
+      jenkins:
+        condition: service_healthy
+      docker:
+        condition: service_healthy
+    environment:
+      JENKINS_URL: http://jenkins:8080/
+      JENKINS_AGENT_NAME: ${JENKINS_AGENT_NAME:-shared-python-docker}
+      JENKINS_AGENT_SECRET: ${JENKINS_AGENT_SECRET:-}
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      DOCKER_HOST: tcp://docker:2376
+      DOCKER_TLS_VERIFY: "1"
+      DOCKER_CERT_PATH: /certs/client
+    volumes:
+      - docker_certs:/certs/client:ro
+      - agent_work:/home/jenkins/agent
+    networks:
+      - jenkins_build
+    profiles:
+      - build-agent
+
+volumes:
+  jenkins_home:
+  docker_certs:
+  docker_data:
+  agent_work:
+
+networks:
+  jenkins_build:
+    driver: bridge
