@@ -108,3 +108,16 @@ For future chats, the user can provide the project ID and ask to append a dated 
 **Date:** 2026-11-13
 
 The user asked to preserve and upload the history of this Local AI work so it can be queried as project knowledge. They also asked whether later conversation details can be added to the same knowledge document by naming the project ID. The documented approach is to append a summary here, then re-upload the full file to the same project and same relative source path so Local AI records a new version without merging it with other projects.
+
+## API-key setup and first knowledge upload
+
+**Date:** 2026-11-13
+
+- The user asked how to generate `LOCAL_AI_API_KEY` for authenticated API requests. The recommended method was Python's `secrets.token_urlsafe(32)`, stored in the project `.env` without printing or sharing the value. The API must be restarted to load updated settings.
+- The intended knowledge project label was `local-ai-dev-knowledge`. The API creates generated project IDs, so this label is used as a project name rather than a project ID.
+- The authenticated Local AI API was reachable, but its project list was empty. A project named `local-ai-dev-knowledge` was created for this knowledge base.
+- Generated project ID: `fddf06e88a3e44df961c8dcf9c3cb661`.
+- `knowledge/local-ai-chat-history.md` was uploaded using source path `knowledge/local-ai-chat-history.md`. The API returned `indexed`; the document ID is `e5cc14a61c9359cfba63996e34047a0d` and the first indexed version ID is `0927b78a0e0449268e7d192f56adef3f`.
+- A follow-up document-list request confirmed the source is indexed and is the project's current version. No API-key value was added to this history.
+
+For future updates, use the same project ID above and append to this Markdown before re-uploading it at the same source path. That creates a new tracked version of this document.
