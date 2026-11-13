@@ -4,7 +4,7 @@
 **Current milestone:** isolated, versioned project-document RAG with a FastAPI interface and Open WebUI compatibility.  
 **Last updated:** 2026-11-13.
 
-This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md).
+This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md).
 
 ## System at a glance
 
@@ -155,3 +155,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added project-isolated document ingestion, immutable per-version originals, scoped Qdrant retrieval, evidence-gated project answers, and project-specific Open WebUI models. |
 | 2026-11-13 | Restored the README as an end-user setup and usage guide. |
 | 2026-11-13 | Added this shareable module map and in-action workflow walkthrough. |
+| 2026-11-13 | Added a step-by-step quickstart for project creation, document/ZIP ingestion, and Open WebUI querying. Documented that Open WebUI chat uploads are not yet connected to the ingestion API and that this is RAG indexing, not model fine-tuning. |

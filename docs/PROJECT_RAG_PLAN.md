@@ -6,7 +6,7 @@ Allow a user to create a project, add one document, multiple documents, or a ZIP
 
 Answers should be concise, cite the exact project document(s), and say when the selected documents do not contain enough evidence. The upload/query API is the supported workflow; the Open WebUI model selector will expose one model per project.
 
-For the current repository map, module responsibilities, and a walkthrough of the workflow in action, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). Update that overview in the same change as every milestone that changes user-facing behavior, architecture, integrations, or security boundaries.
+For the current repository map, module responsibilities, and a walkthrough of the workflow in action, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). For hands-on setup and upload instructions, see the [quickstart](QUICKSTART.md). Update the overview and quickstart in the same change as milestones that change user-facing behavior, architecture, integrations, or security boundaries.
 
 ## Design decisions
 
