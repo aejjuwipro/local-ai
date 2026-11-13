@@ -4,7 +4,7 @@ A local document question-answering platform for Windows 11 with WSL2 Ubuntu. It
 
 Each project has its own model in Open WebUI. Documents are tracked separately by project, relative path, checksum, and version. Retrieval is restricted to the selected project's current document versions, and uploaded originals are retained under `data/project_documents/`.
 
-For a module map, architecture diagram, and step-by-step view of ingestion and query workflows, see the [project overview](docs/PROJECT_OVERVIEW.md). To add files and ask questions from Open WebUI, follow the [quickstart](docs/QUICKSTART.md). The [implementation plan](docs/PROJECT_RAG_PLAN.md) records API routes, processing decisions, MCP tools, and LangChain methods.
+For a module map, architecture diagram, and step-by-step view of ingestion and query workflows, see the [project overview](docs/PROJECT_OVERVIEW.md). To add files and ask questions from Open WebUI, follow the [quickstart](docs/QUICKSTART.md). The [implementation plan](docs/PROJECT_RAG_PLAN.md) records API routes, processing decisions, MCP tools, and LangChain methods. The [engineering roadmap](docs/ENGINEERING_ROADMAP.md) tracks CI/CD, testing/reporting, modularity, monitoring, and performance milestones.
 
 ## What you need
 

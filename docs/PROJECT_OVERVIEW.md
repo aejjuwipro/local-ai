@@ -4,7 +4,7 @@
 **Current milestone:** isolated, versioned project-document RAG with a FastAPI interface and Open WebUI compatibility.  
 **Last updated:** 2026-11-13.
 
-This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md).
+This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md). Future modularity, CI/CD, reporting, monitoring, and performance work is tracked in the [engineering roadmap](ENGINEERING_ROADMAP.md).
 
 ## System at a glance
 
