@@ -1,4 +1,5 @@
 from pathlib import PurePosixPath
+from time import perf_counter
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
@@ -14,9 +15,10 @@ from app.ingestion.project_documents import (
     ingest_project_document,
     unpack_document_archive,
 )
+from app.observability.metrics import record_document_ingestion, record_rag_run
 from app.projects.repository import ProjectRepository
 from app.retrieval.store import delete_project_document
-from app.workflows.project_rag import NO_EVIDENCE_ANSWER, project_rag_graph
+from app.workflows.project_rag import NO_EVIDENCE_ANSWER, invoke_project_rag
 
 router = APIRouter(dependencies=[Depends(require_api_key)])
 
@@ -85,9 +87,11 @@ async def _index_uploads(
             source = normalize_source_path(filename, preserve_path=True)
         except ValueError:
             results.append({"source": "invalid-path", "status": "failed", "error": "invalid_path"})
+            record_document_ingestion("failed")
             continue
         if source in seen:
             results.append({"source": source, "status": "failed", "error": "duplicate_path"})
+            record_document_ingestion("failed")
             continue
         seen.add(source)
 
@@ -105,8 +109,10 @@ async def _index_uploads(
                     type(exc).__name__,
                 )
                 results.append(failed)
+                record_document_ingestion("failed")
             except Exception:
                 results.append({"source": source, "status": "failed", "error": type(exc).__name__})
+                record_document_ingestion("failed")
             continue
 
         try:
@@ -119,8 +125,10 @@ async def _index_uploads(
                 text,
             )
             results.append(result)
+            record_document_ingestion(result.get("status", "failed"))
         except Exception as exc:
             results.append({"source": source, "status": "failed", "error": type(exc).__name__})
+            record_document_ingestion("failed")
     return results
 
 
@@ -221,6 +229,7 @@ def delete_project_document_route(project_id: str, document_id: str) -> dict[str
 
 @router.post("/projects/{project_id}/chat")
 async def chat_within_project(project_id: str, request: ProjectQuestion) -> dict:
+    rag_started = perf_counter()
     repository = get_project_repository()
     project = _require_project(repository, project_id)
     try:
@@ -233,6 +242,7 @@ async def chat_within_project(project_id: str, request: ProjectQuestion) -> dict
         raise HTTPException(status_code=422, detail="Question must contain non-whitespace text")
 
     if not versions:
+        record_rag_run("abstained", perf_counter() - rag_started)
         result = {
             "answer": NO_EVIDENCE_ANSWER,
             "sources": [],
@@ -243,7 +253,7 @@ async def chat_within_project(project_id: str, request: ProjectQuestion) -> dict
         }
     else:
         try:
-            result = await project_rag_graph.ainvoke(
+            result = await invoke_project_rag(
                 {
                     "question": question,
                     "project_id": project_id,

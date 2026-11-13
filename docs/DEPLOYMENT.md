@@ -77,3 +77,5 @@ For a release update, set `LOCAL_AI_API_IMAGE` to the new version tag, then run 
 - Open WebUI setup is manual because existing containers and network names vary by machine.
 - Ollama model downloads and GPU configuration remain host responsibilities.
 - Deployment secrets and persistent data must be configured and backed up by the operator.
+
+For service metrics and a repeatable API/RAG latency report, see the [operations guide](OPERATIONS.md).

@@ -1,13 +1,15 @@
 import hmac
+from time import perf_counter
 
 from fastapi import FastAPI
 from fastapi import Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from app.api.openai_compat import router as openai_router
 from app.api.projects import router as projects_router
 from app.api.routes import router
 from app.core.config import get_settings
+from app.observability.metrics import record_http_request, render_metrics
 
 app = FastAPI(
     title="Local AI API",
@@ -19,11 +21,19 @@ app.include_router(projects_router, prefix="/api/v1")
 app.include_router(openai_router, prefix="/v1")
 
 
+@app.get("/metrics", include_in_schema=False)
+def metrics_endpoint() -> Response:
+    return Response(
+        content=render_metrics(),
+        media_type="text/plain; version=0.0.4; charset=utf-8",
+    )
+
+
 @app.middleware("http")
 async def require_local_api_key(request: Request, call_next):
     path = request.url.path
     public_paths = {"/api/v1/health", "/api/v1/ready"}
-    protected = path.startswith("/v1/") or (
+    protected = path == "/metrics" or path.startswith("/v1/") or (
         path.startswith("/api/v1/") and path not in public_paths
     )
     if not protected:
@@ -45,3 +55,25 @@ async def require_local_api_key(request: Request, call_next):
             headers={"WWW-Authenticate": "Bearer"},
         )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def observe_http_requests(request: Request, call_next):
+    if request.url.path == "/metrics":
+        return await call_next(request)
+
+    started = perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        route_template = getattr(route, "path", "unmatched")
+        record_http_request(
+            request.method,
+            route_template,
+            status_code,
+            perf_counter() - started,
+        )

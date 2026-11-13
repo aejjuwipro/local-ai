@@ -1,6 +1,6 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** M1 complete; M2 configured, container build pending runner access; M3 implementation in progress
+**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending
 **Last updated:** 2026-11-13
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
@@ -37,6 +37,8 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 - Record a reproducible baseline report and its machine/model/service context; do not treat one machine's latency as a universal SLO.
 
 **Acceptance:** metrics omit secrets and per-project high-cardinality labels; reports contain timestamp, target, iteration count, status, and latency percentiles; optional RAG measurements identify the selected project/model without printing the API key or question contents.
+
+**Implemented:** standard-library Prometheus exposition at authenticated `/metrics`, request/RAG/ingestion counters and histograms, a Prometheus scrape example, and `scripts/performance_report.py` for health/readiness/model discovery with optional end-to-end project RAG timing. Unit results and runtime validation limits are in the [M3 report](reports/2026-11-13-m3-operations.md). A live latency baseline still needs the deployment's API, Ollama, Qdrant, and project documents.
 
 ## Report and commit convention
 

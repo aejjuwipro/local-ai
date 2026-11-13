@@ -1,7 +1,7 @@
 # Local AI project overview
 
 **Audience:** project owners, contributors, and people setting up or reviewing the system.  
-**Current milestone:** isolated, versioned project-document RAG with a FastAPI interface and Open WebUI compatibility.  
+**Current milestone:** project-scoped RAG with CI quality gates, deployment packaging, and operational metrics/reporting.
 **Last updated:** 2026-11-13.
 
 This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md). Future modularity, CI/CD, reporting, monitoring, and performance work is tracked in the [engineering roadmap](ENGINEERING_ROADMAP.md).
@@ -47,11 +47,12 @@ local-ai/
 │   ├── core/                settings and cached Ollama/Qdrant/embedding clients
 │   ├── ingestion/           file parsing, path validation, chunking, version ingestion
 │   ├── projects/            SQLite project/document/version repository
+│   ├── observability/        bounded request, RAG, and ingestion metrics
 │   ├── retrieval/           Qdrant collection, point lifecycle, scoped retrieval
 │   ├── workflows/           LangGraph workflows, evidence gate, MCP client workflow
 │   └── main.py              FastAPI app and bearer-key middleware
 ├── agents/                  agent experiments and their local environment
-├── docs/                    implementation plan and this project overview
+├── docs/                    user guides, design plans, milestone reports
 ├── .github/workflows/       GitHub Actions quality and release pipelines
 ├── deploy/                  Docker Compose deployment stack for another machine
 ├── Dockerfile               non-root API image
@@ -59,7 +60,9 @@ local-ai/
 │   └── restricted-dev/      read-only MCP server for the shared projects workspace
 ├── projects/                shared workspace exposed by the restricted MCP server
 ├── scripts/
-│   └── run_api.py           WSL loopback and Docker bridge API listeners
+│   ├── run_api.py           WSL loopback and Docker bridge API listeners
+│   └── performance_report.py API latency and optional project-RAG report generator
+├── monitoring/              Prometheus scrape configuration example
 ├── tests/                   API, repository, ingestion, workflow, and security checks
 ├── data/                    ignored runtime database, uploaded originals, and Qdrant files
 ├── docker-compose.yml       local Docker service configuration
@@ -83,6 +86,7 @@ local-ai/
 | `app/ingestion/chunking.py` | Splits extracted text into overlapping chunks | Yes |
 | `app/ingestion/project_documents.py` | ZIP validation, immutable original storage, embedding/upsert and version lifecycle | Yes |
 | `app/projects/repository.py` | SQLite manifest and current-version resolution | Yes |
+| `app/observability/metrics.py` | Thread-safe low-cardinality Prometheus exposition | HTTP monitoring and RAG/ingestion instrumentation |
 | `app/retrieval/store.py` | Qdrant collection, versioned points, scoped search and deletion | Yes |
 | `app/workflows/project_rag.py` | LangGraph retrieve → verify → answer workflow | Yes |
 | `app/workflows/evidence.py` | Local Ollama structured support/injection classification | Yes |
@@ -90,8 +94,10 @@ local-ai/
 | `app/workflows/rag.py` | Earlier shared-workspace RAG graph that can call MCP tools | Not used by current project endpoints |
 | `mcp-servers/restricted-dev/server.py` | Read-only tools rooted at the shared `projects/` workspace | Separate workspace workflow |
 | `scripts/run_api.py` | Starts API listeners for local browser and Docker bridge traffic | Runtime entry point |
+| `scripts/performance_report.py` | Measures API and optional project RAG latencies without writing prompts/responses to reports | Operations |
 | `Dockerfile` | Builds the API runtime image as a non-root user | Deployment only; local WSL runner remains available |
 | `deploy/compose.yaml` | Runs the API and Qdrant with persistent volumes on a private Docker network | Deployment only; separate from existing local Compose |
+| `monitoring/prometheus.example.yml` | Authenticated Prometheus scrape target example | Operations |
 
 ## See the workflow in action
 
@@ -165,3 +171,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added a step-by-step quickstart for project creation, document/ZIP ingestion, and Open WebUI querying. Documented that Open WebUI chat uploads are not yet connected to the ingestion API and that this is RAG indexing, not model fine-tuning. |
 | 2026-11-13 | Added runtime/development dependency separation, deterministic MCP workflow unit coverage, and GitHub Actions CI with syntax/lint/test/coverage reports. Local results are in the [M1 report](reports/2026-11-13-m1-engineering-quality.md). |
 | 2026-11-13 | Added a non-root API image, isolated deployment Compose stack, CI image build, and semantic-tag GHCR publishing workflow. Compose config validates locally; image build and GHCR publication await Docker runner access and a GitHub remote. See the [deployment guide](DEPLOYMENT.md) and [M2 report](reports/2026-11-13-m2-container-delivery.md). |
+| 2026-11-13 | Added authenticated Prometheus metrics, a privacy-conscious API/RAG latency report generator, unit coverage, and operations instructions. See the [M3 report](reports/2026-11-13-m3-operations.md). |

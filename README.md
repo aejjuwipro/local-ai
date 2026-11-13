@@ -6,6 +6,8 @@ Each project has its own model in Open WebUI. Documents are tracked separately b
 
 For a module map, architecture diagram, and step-by-step view of ingestion and query workflows, see the [project overview](docs/PROJECT_OVERVIEW.md). To add files and ask questions from Open WebUI, follow the [quickstart](docs/QUICKSTART.md). The [deployment guide](docs/DEPLOYMENT.md) explains image releases and setup on another machine. The [implementation plan](docs/PROJECT_RAG_PLAN.md) records API routes, processing decisions, MCP tools, and LangChain methods. The [engineering roadmap](docs/ENGINEERING_ROADMAP.md) tracks CI/CD, testing/reporting, modularity, monitoring, and performance milestones.
 
+For live service metrics and reproducible latency reports, see the [operations guide](docs/OPERATIONS.md).
+
 ## What you need
 
 - WSL2 Ubuntu with Python 3.13 and Docker Engine.

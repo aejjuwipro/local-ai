@@ -1,10 +1,12 @@
 import asyncio
+from time import perf_counter
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from app.core.clients import get_ollama_client
 from app.core.config import get_settings
+from app.observability.metrics import record_rag_run
 from app.retrieval.store import retrieve_project
 from app.workflows.evidence import select_answer_evidence
 
@@ -117,3 +119,15 @@ def build_project_rag_graph():
 
 
 project_rag_graph = build_project_rag_graph()
+
+
+async def invoke_project_rag(state: ProjectRagState) -> dict:
+    """Run the compiled graph and record bounded outcome and duration metrics."""
+    started = perf_counter()
+    outcome = "failed"
+    try:
+        result = await project_rag_graph.ainvoke(state)
+        outcome = "answered" if result.get("evidence") else "abstained"
+        return result
+    finally:
+        record_rag_run(outcome, perf_counter() - started)

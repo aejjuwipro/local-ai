@@ -1,6 +1,7 @@
 import json
 import re
 import time
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
@@ -10,8 +11,9 @@ from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
 from app.api.security import require_api_key
+from app.observability.metrics import record_rag_run
 from app.projects.repository import ProjectRepository
-from app.workflows.project_rag import NO_EVIDENCE_ANSWER, project_rag_graph
+from app.workflows.project_rag import NO_EVIDENCE_ANSWER, invoke_project_rag
 
 router = APIRouter(dependencies=[Depends(require_api_key)])
 PROJECT_MODEL_PREFIX = "local-ai-project-"
@@ -106,6 +108,7 @@ def list_models() -> dict:
 
 @router.post("/chat/completions")
 async def chat_completions(request: ChatCompletionRequest):
+    rag_started = perf_counter()
     question, system_prompt = _make_question(request.messages)
     project_id = _project_id_from_model(request.model)
     if project_id is None:
@@ -121,7 +124,7 @@ async def chat_completions(request: ChatCompletionRequest):
     try:
         versions = repository.get_indexed_versions(project_id)
         if versions:
-            result = await project_rag_graph.ainvoke(
+            result = await invoke_project_rag(
                 {
                     "question": question,
                     "project_id": project_id,
@@ -130,6 +133,7 @@ async def chat_completions(request: ChatCompletionRequest):
                 }
             )
         else:
+            record_rag_run("abstained", perf_counter() - rag_started)
             result = {
                 "answer": NO_EVIDENCE_ANSWER,
                 "sources": [],

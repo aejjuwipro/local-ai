@@ -40,8 +40,13 @@ def test_chat_completions_maps_openai_messages_to_one_project(monkeypatch):
                 "langchain_methods_used": ["OllamaEmbeddings.embed_query"],
             }
 
+    fake_graph = FakeGraph()
+
+    async def invoke(state):
+        return await fake_graph.ainvoke(state)
+
     monkeypatch.setattr(openai_compat, "_repository", lambda: FakeRepository())
-    monkeypatch.setattr(openai_compat, "project_rag_graph", FakeGraph())
+    monkeypatch.setattr(openai_compat, "invoke_project_rag", invoke)
     request = openai_compat.ChatCompletionRequest(
         model=openai_compat.project_model_id(project),
         messages=[
@@ -83,8 +88,13 @@ def test_chat_completions_streams_completion_events(monkeypatch):
                 "langchain_methods_used": [],
             }
 
+    fake_graph = FakeGraph()
+
+    async def invoke(state):
+        return await fake_graph.ainvoke(state)
+
     monkeypatch.setattr(openai_compat, "_repository", lambda: FakeRepository())
-    monkeypatch.setattr(openai_compat, "project_rag_graph", FakeGraph())
+    monkeypatch.setattr(openai_compat, "invoke_project_rag", invoke)
     request = openai_compat.ChatCompletionRequest(
         model=openai_compat.project_model_id(project),
         messages=[{"role": "user", "content": "Question"}],
