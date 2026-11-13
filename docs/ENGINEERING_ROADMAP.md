@@ -52,6 +52,15 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 
 **Implemented:** added a separate reusable Jenkins LTS controller stack, opt-in Python 3.13 WebSocket agent, private TLS Docker-in-Docker build service, generic repository `Jenkinsfile`, and setup/onboarding guide. The pipeline publishes semantic version tags only when a generic registry and Jenkins credential ID are configured. See [`docs/JENKINS.md`](JENKINS.md) and the [M4 report](reports/2026-11-13-m4-jenkins.md). This workspace has no accessible Docker daemon or configured Git remote, so service startup, agent connection, SCM checkout, and registry push remain pending on the user's Docker host and selected SCM.
 
+### M5 — End-to-end Jenkins deploy, test, and monitor loop
+
+- Extend Jenkins from branch test/build and tag publish to a gated remote Docker Compose deployment.
+- Run post-deploy liveness/readiness, project model discovery, and an evidence-backed RAG smoke check; archive test, coverage, performance, and deployment reports.
+- Roll back to the prior image tag when post-deploy health or RAG checks fail.
+- Keep deployment disabled until the repository remote, registry, SSH target/credential, runtime configuration, and deployment approval policy are configured.
+
+**Status:** planned. The M4 controller page responds locally, but authenticated job/agent state and a pipeline run have not been verified. Live API checks found health/readiness/model catalog/metrics available; RAG evidence verification timed out and returned no sources, so M5 must include an evidence-aware gate. Current results and required inputs are in [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
+
 ## Report and commit convention
 
 1. Before implementation, record the milestone scope and acceptance criteria here.

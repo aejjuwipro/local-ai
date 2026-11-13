@@ -10,6 +10,8 @@ For live service metrics and reproducible latency reports, see the [operations g
 
 For the reusable Jenkins controller, shared build-agent setup, pipeline onboarding, and release credentials, see the [Jenkins CI/CD guide](docs/JENKINS.md). Jenkins is deployed separately from the Local AI application services.
 
+See the [project readiness checklist](docs/PROJECT_STATUS.md) for the latest live endpoint checks, RAG status, CI/CD gaps, and end-user readiness items.
+
 ## What you need
 
 - WSL2 Ubuntu with Python 3.13 and Docker Engine.
