@@ -1,6 +1,6 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** M1 complete; M2 implementation in progress
+**Status:** M1 complete; M2 configured, container build pending runner access; M3 implementation in progress
 **Last updated:** 2026-11-13
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
@@ -26,6 +26,8 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 - Do not deploy automatically to an unknown host. Host-level deployment needs an operator-selected target and credentials.
 
 **Acceptance:** image builds locally/CI, secrets are supplied at runtime, data persists outside the image, and a tagged release publishes a versioned image when the repository has GitHub Actions and GHCR access.
+
+**Implemented:** added a non-root Python API image, separate deployment Compose stack with persistent volumes and private API/Qdrant networking, CI image build, and semantic-tag GHCR release workflow. Compose configuration validates locally. The Docker socket is not accessible from this workspace and no Git remote is configured, so image build/publish acceptance awaits a permitted Docker runner and GitHub Actions run. Setup and rollback are documented in [`docs/DEPLOYMENT.md`](DEPLOYMENT.md); see the [M2 report](reports/2026-11-13-m2-container-delivery.md).
 
 ### M3 — Monitoring and performance reporting
 

@@ -1,0 +1,43 @@
+name: local-ai-platform
+
+services:
+  qdrant:
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:latest}
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in the local environment file}
+    ports:
+      - "${QDRANT_BIND_ADDRESS:-127.0.0.1}:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - local_ai
+
+  api:
+    image: ${LOCAL_AI_API_IMAGE:-local-ai-api:local}
+    restart: unless-stopped
+    environment:
+      LOCAL_AI_API_KEY: ${LOCAL_AI_API_KEY:?Set LOCAL_AI_API_KEY in the local environment file}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in the local environment file}
+      PROJECT_DB_PATH: /app/data/local_ai_projects.sqlite3
+      PROJECT_UPLOAD_DIR: /app/data/project_documents
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${LOCAL_AI_API_BIND:-127.0.0.1}:8000:8000"
+    volumes:
+      - local_ai_data:/app/data
+    depends_on:
+      - qdrant
+    networks:
+      - local_ai
+
+volumes:
+  qdrant_data:
+  local_ai_data:
+
+networks:
+  local_ai:
+    name: local-ai-net

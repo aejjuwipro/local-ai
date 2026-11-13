@@ -53,6 +53,8 @@ local-ai/
 ├── agents/                  agent experiments and their local environment
 ├── docs/                    implementation plan and this project overview
 ├── .github/workflows/       GitHub Actions quality and release pipelines
+├── deploy/                  Docker Compose deployment stack for another machine
+├── Dockerfile               non-root API image
 ├── mcp-servers/
 │   └── restricted-dev/      read-only MCP server for the shared projects workspace
 ├── projects/                shared workspace exposed by the restricted MCP server
@@ -88,6 +90,8 @@ local-ai/
 | `app/workflows/rag.py` | Earlier shared-workspace RAG graph that can call MCP tools | Not used by current project endpoints |
 | `mcp-servers/restricted-dev/server.py` | Read-only tools rooted at the shared `projects/` workspace | Separate workspace workflow |
 | `scripts/run_api.py` | Starts API listeners for local browser and Docker bridge traffic | Runtime entry point |
+| `Dockerfile` | Builds the API runtime image as a non-root user | Deployment only; local WSL runner remains available |
+| `deploy/compose.yaml` | Runs the API and Qdrant with persistent volumes on a private Docker network | Deployment only; separate from existing local Compose |
 
 ## See the workflow in action
 
@@ -124,7 +128,7 @@ The full endpoint list and upload limits are in the [plan](PROJECT_RAG_PLAN.md#a
 
 Swagger project chat or Open WebUI → `app/api/projects.py` or `app/api/openai_compat.py` → SQLite selects allowed current versions → `project_rag_graph.ainvoke(...)` → graph retrieval node calls `OllamaEmbeddings.embed_query` and Qdrant with project/version filters → evidence node classifies passages through Ollama → answer node generates a direct answer from retained passages → API returns cited sources and evidence IDs.
 
-Open WebUI connects to `http://host.docker.internal:8000/v1` and receives one selectable model per project. The README has the exact connection steps.
+Open WebUI connects to `http://host.docker.internal:8000/v1` and receives one selectable model per project in the local WSL setup. The [deployment guide](DEPLOYMENT.md) covers the shared Docker network and image release workflow for another machine.
 
 ## Tooling in this implementation
 
@@ -160,3 +164,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added this shareable module map and in-action workflow walkthrough. |
 | 2026-11-13 | Added a step-by-step quickstart for project creation, document/ZIP ingestion, and Open WebUI querying. Documented that Open WebUI chat uploads are not yet connected to the ingestion API and that this is RAG indexing, not model fine-tuning. |
 | 2026-11-13 | Added runtime/development dependency separation, deterministic MCP workflow unit coverage, and GitHub Actions CI with syntax/lint/test/coverage reports. Local results are in the [M1 report](reports/2026-11-13-m1-engineering-quality.md). |
+| 2026-11-13 | Added a non-root API image, isolated deployment Compose stack, CI image build, and semantic-tag GHCR publishing workflow. Compose config validates locally; image build and GHCR publication await Docker runner access and a GitHub remote. See the [deployment guide](DEPLOYMENT.md) and [M2 report](reports/2026-11-13-m2-container-delivery.md). |

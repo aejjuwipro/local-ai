@@ -127,3 +127,4 @@ Leave out `document_ids` to search all currently indexed documents in that proje
 - [End-user setup and project guide](../README.md)
 - [Architecture and module walkthrough](PROJECT_OVERVIEW.md)
 - [Detailed design and implementation plan](PROJECT_RAG_PLAN.md)
+- [Deployment to another machine](DEPLOYMENT.md)
