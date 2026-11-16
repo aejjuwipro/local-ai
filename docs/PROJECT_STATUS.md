@@ -4,6 +4,8 @@
 **Target:** Active API at `127.0.0.1:8000`; knowledge project `local-ai-dev-knowledge`.
 **Scope:** Read-only endpoint smoke checks plus bounded model diagnostics. No documents or containers were deleted or deployed.
 
+> The separate PHP/Go/Rust customer-platform starter was added on 2026-11-16. Its Compose build, service tests, and local health checks are recorded in the [M7 template report](reports/2026-11-16-m7-customer-platform-template.md); it is not part of the Local AI API deployment.
+
 ## Live endpoint checklist
 
 | Area / endpoint | Result | Evidence and limits |

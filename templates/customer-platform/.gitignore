@@ -1,0 +1,13 @@
+.env
+vendor/
+apps/web-php/bootstrap/cache/*.php
+apps/web-php/storage/logs/*
+!apps/web-php/storage/logs/.gitkeep
+apps/web-php/storage/framework/cache/data/*
+!apps/web-php/storage/framework/cache/data/.gitkeep
+apps/web-php/storage/framework/sessions/*
+!apps/web-php/storage/framework/sessions/.gitkeep
+apps/web-php/storage/framework/views/*
+!apps/web-php/storage/framework/views/.gitkeep
+services/go/bin/
+services/rust/coding-agent/target/

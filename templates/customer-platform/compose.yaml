@@ -1,0 +1,83 @@
+name: customer-platform
+
+services:
+  web:
+    build:
+      context: ./apps/web-php
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_KEY: ${APP_KEY:?Set APP_KEY in templates/customer-platform/.env}
+      APP_URL: ${APP_URL:-http://127.0.0.1:8080}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-customer_platform}
+      DB_USERNAME: ${POSTGRES_USER:-customer_platform}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in templates/customer-platform/.env}
+      AI_ORCHESTRATOR_URL: ${AI_ORCHESTRATOR_URL:-http://ai-orchestrator:8081}
+      LOCAL_AI_API_KEY: ${LOCAL_AI_API_KEY:?Set LOCAL_AI_API_KEY in templates/customer-platform/.env}
+    ports:
+      - "127.0.0.1:18080:8000"
+    volumes:
+      - ./apps/web-php:/app
+      - php_vendor:/app/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-orchestrator:
+        condition: service_started
+
+  ai-orchestrator:
+    build:
+      context: ./services/go
+      args:
+        SERVICE: ai-orchestrator
+    environment:
+      PORT: "8081"
+      LOCAL_AI_API_URL: ${LOCAL_AI_API_URL:-http://host.docker.internal:8000}
+      LOCAL_AI_API_KEY: ${LOCAL_AI_API_KEY:?Set LOCAL_AI_API_KEY in templates/customer-platform/.env}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:18081:8081"
+
+  coding-agent:
+    build:
+      context: ./services/rust/coding-agent
+    environment:
+      PORT: "8082"
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "127.0.0.1:18082:8082"
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-customer_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-customer_platform}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in templates/customer-platform/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  php_vendor:
+  postgres_data:
+  redis_data:
+  qdrant_data:

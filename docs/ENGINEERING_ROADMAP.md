@@ -1,7 +1,7 @@
 # Engineering roadmap: maintainability, delivery, and operations
 
-**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending; M4 Jenkins base pipeline implemented; M5 RAG evidence timeout fixed and live-verified on active API port 8000; M6 full Jenkins deploy/monitor loop planned
-**Last updated:** 2026-11-13
+**Status:** M1 complete; M2 configured, container build pending runner access; M3 operational tooling implemented, live performance baseline pending; M4 Jenkins base pipeline implemented; M5 RAG evidence timeout fixed and live-verified on active API port 8000; M6 full Jenkins deploy/monitor loop planned; M7 customer-platform scaffold added, service-image execution checks pending
+**Last updated:** 2026-11-16
 
 This roadmap turns the ongoing project requirements into reviewable milestones. Every implementation milestone must update this roadmap, `PROJECT_OVERVIEW.md`, the relevant user guide, and a milestone report in `docs/reports/` in the same change. Each milestone gets its own purpose-specific Git commit. CI must publish test and coverage reports on every run; deployment release steps must not require committing secrets.
 
@@ -70,6 +70,15 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 
 **Status:** planned. The M4 Jenkins controller, agent, and DinD containers are running, but authenticated job/agent state and a pipeline run have not been verified. The RAG path now passes live smoke checks on port 8000. Current results and required inputs are in [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
+### M7 — Extensible customer-platform starter
+
+- Provide a separate Laravel/PHP application scaffold, Go AI API adapter, and Rust coding-workflow service without restructuring the existing Python Local AI project.
+- Compose PostgreSQL, Redis, Qdrant, and application services for loopback-only WSL2 development; connect Go to the existing Local AI API through configurable host routing.
+- Add service health routes, a project-scoped AI request path, and tests for the exposed scaffold behavior.
+- Keep generated-code execution out of scope until an isolated runner and human approval flow exist.
+
+**Implemented:** added `templates/customer-platform/` with a Laravel API/UI starter, a Go adapter that forwards project-scoped chat to Local AI, a Rust proposed-patch path validator, development Compose, tests, and setup/security documentation. Compose syntax validation and available service checks are recorded in the [M7 report](reports/2026-11-16-m7-customer-platform-template.md). PHP/Go/Rust host toolchains are unavailable in this environment, so image-build acceptance remains pending.
+
 ## Report and commit convention
 
 1. Before implementation, record the milestone scope and acceptance criteria here.
@@ -85,4 +94,4 @@ This roadmap turns the ongoing project requirements into reviewable milestones. 
 - CI unit tests should mock Ollama/Qdrant. Live integration and performance runs are opt-in because they depend on local services, model availability, hardware, and documents.
 - The repository currently has no configured Git remote. GitHub workflows can be prepared locally, but GitHub-hosted CI and GHCR publication only start after the repository is pushed to a GitHub remote with package permissions enabled.
 - Jenkins is an independent CI/CD option and can be reused across repositories. The agent still needs a Git remote reachable from its Docker network; Jenkins uses standard SCM checkout and generic registry credential IDs. Its privileged DIND daemon is isolated from the WSL host socket but should run trusted builds only.
-- The only Docker Compose service currently defined is Qdrant. Deployment packaging is a separate path and will not silently replace the existing local setup.
+- The root Local AI Docker Compose file remains its current Qdrant-only setup. The PHP/Go/Rust customer platform is an opt-in independent stack under `templates/customer-platform/`.

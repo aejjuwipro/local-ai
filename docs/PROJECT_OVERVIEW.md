@@ -1,10 +1,12 @@
 # Local AI project overview
 
 **Audience:** project owners, contributors, and people setting up or reviewing the system.  
-**Current milestone:** project-scoped RAG with bounded evidence verification, CI quality gates, deployment packaging, operational metrics/reporting, and reusable Jenkins CI/CD configuration.
-**Last updated:** 2026-11-13.
+**Current milestone:** project-scoped RAG with bounded evidence verification, CI quality gates, deployment packaging, operational metrics/reporting, reusable Jenkins CI/CD configuration, and a PHP/Go/Rust customer-platform starter.
+**Last updated:** 2026-11-16.
 
 This is the shareable map of the current implementation: what each module does, how an uploaded document becomes an answer, and where to see each step run. Setup commands and first-use instructions are also in the root [README](../README.md); the [quickstart](QUICKSTART.md) walks through adding and querying documents; design decisions and detailed processing steps are in the [project RAG plan](PROJECT_RAG_PLAN.md). The [readiness checklist](PROJECT_STATUS.md) records live endpoint results and pending work. Future modularity, CI/CD, reporting, monitoring, and performance work is tracked in the [engineering roadmap](ENGINEERING_ROADMAP.md).
+
+The separate [customer-platform starter](../templates/customer-platform/README.md) demonstrates Laravel/PHP, Go, and Rust services with development Compose. It calls this Local AI API through a Go adapter and does not alter the current Python service.
 
 ## System at a glance
 
@@ -189,3 +191,4 @@ This overview is the maintained, shareable snapshot of the implemented architect
 | 2026-11-13 | Added authenticated Prometheus metrics, a privacy-conscious API/RAG latency report generator, unit coverage, and operations instructions. See the [M3 report](reports/2026-11-13-m3-operations.md). |
 | 2026-11-13 | Added a separate reusable Jenkins controller/agent stack, isolated TLS build daemon, generic SCM pipeline, report archival, and release-tag registry publishing. See the [Jenkins guide](JENKINS.md) and [M4 report](reports/2026-11-13-m4-jenkins.md). |
 | 2026-11-13 | Reduced CPU-only Ollama evidence-verification timeouts with compact passage indexes, bounded no-thinking classification/answer generation, and live checks for direct, non-streaming, and streaming chat. All three pass on port 8000. See the [M5 report](reports/2026-11-13-m5-rag-reliability.md). |
+| 2026-11-16 | Added a separate Laravel/PHP + Go + Rust customer-platform development scaffold, Compose services, Local AI adapter, Rust patch-path validation endpoint, service tests, and setup/security guide. See the [M7 report](reports/2026-11-16-m7-customer-platform-template.md). |
