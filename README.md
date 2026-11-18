@@ -10,6 +10,8 @@ For live service metrics and reproducible latency reports, see the [operations g
 
 For the separate PHP/Go/Rust customer-platform starter that runs alongside this Python Local AI service, see [templates/customer-platform](templates/customer-platform/README.md). It is an independent development scaffold and does not replace the current Local AI deployment.
 
+For the Local-AI-first workflow, Copilot fallback criteria, capability differences, and knowledge-transfer test, see the [AI-assisted development workflow](docs/AI_DEVELOPMENT_WORKFLOW.md).
+
 For the reusable Jenkins controller, shared build-agent setup, pipeline onboarding, and release credentials, see the [Jenkins CI/CD guide](docs/JENKINS.md). Jenkins is deployed separately from the Local AI application services.
 
 See the [project readiness checklist](docs/PROJECT_STATUS.md) for the latest live endpoint checks, RAG status, CI/CD gaps, and end-user readiness items.
