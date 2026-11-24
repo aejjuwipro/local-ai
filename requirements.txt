@@ -6,6 +6,7 @@ langchain-ollama
 ollama
 qdrant-client
 mcp[cli]>=1.28,<2
+mcp-client-for-ollama
 pydantic
 pydantic-settings
 python-dotenv

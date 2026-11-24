@@ -40,22 +40,28 @@ The Local AI MCP path intentionally restricts filesystem access and excludes pro
 
 The project-specific handoff is in [`knowledge/copilot-sdk-workflow.md`](../knowledge/copilot-sdk-workflow.md). It records:
 
-- The observed Copilot SDK tools and command-line utilities used for the Node/Express/Mongo project.
+- The observed Copilot SDK tools, browser automation, and command-line utilities used for the Node/Express/Mongo project.
 - Which corresponding capabilities are absent from this Local AI platform.
 - That no Copilot MCP server or delegated agent was used.
 - Why no new MCP tool or agent was necessary or safely added.
-- The prior project workflow, corrections, and non-secret validation results.
+- The current project services/endpoints/screens, sanitized conversation scope, corrections, and non-secret validation results.
 
-The initial Local AI-first query cited only the older chat-history document and had no evidence for transfer verification. That result exposed the knowledge gap; the new handoff was indexed and subsequently passed the RAG citation test.
+The Node Express Mongo handoff and inventory are maintained in the project
+RAG project, separately from the general Local AI knowledge project. The
+project-scoped retrieval test checks that the current service count and
+scheduler placement can be retrieved with citations. A small SFT JSONL dataset
+is also maintained separately; it is not indexed as a replacement for RAG and
+does not modify model weights.
 
 ## Run the transfer test
 
-The integration test makes a real project-scoped RAG query. It is skipped in ordinary CI unless both `LOCAL_AI_API_KEY` and `LOCAL_AI_KNOWLEDGE_PROJECT_ID` are set.
+The integration test makes real project-scoped RAG queries. It is skipped in ordinary CI unless `LOCAL_AI_API_KEY` and the matching project ID environment variables are set.
 
 ```bash
 LOCAL_AI_API_KEY='<local API key>' \
-LOCAL_AI_KNOWLEDGE_PROJECT_ID='<project id containing copilot-sdk-workflow.md>' \
+LOCAL_AI_KNOWLEDGE_PROJECT_ID='<project containing copilot-sdk-workflow.md>' \
+LOCAL_AI_NODE_PROJECT_ID='<node-express-mongo project id>' \
 .venv/bin/python -m pytest -q tests/test_knowledge_transfer.py
 ```
 
-The test passes only if the local API returns `evidence_status=passed`, cites `copilot-sdk-workflow.md`, and answers with the expected Copilot fallback/tool-boundary facts. The key must come from the local secret store and must not be committed or printed.
+The tests pass only if the local API returns `evidence_status=passed`, cites the expected handoff source, and retrieves the Node project service/scheduler facts. The key must come from the local secret store and must not be committed or printed.

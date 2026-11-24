@@ -1,48 +1,82 @@
 # Copilot SDK and Local AI capability handoff
 
-**Updated:** 2026-11-18
-**Scope:** Transferable workflow and tool capability notes from work on `/home/an20664901/projects/node-express-mongo`. No credentials or application secrets are included.
-**Indexed in Local AI project:** `local-ai-dev-knowledge` (`fddf06e88a3e44df961c8dcf9c3cb661`)
+**Updated:** 2026-11-20
+**Scope:** Sanitized tool, agent, and capability inventory for
+`/home/an20664901/projects/node-express-mongo`. No credentials or application
+secrets are included.
 
-## Local-AI-first rule
+## Local-AI-first workflow
 
-For each future implementation request, query the relevant Local AI project-scoped RAG first. Inspect its evidence/source and ask whether it can do the requested operation. Use Copilot SDK in VS Code only as a fallback when local evidence is absent/stale or when the work needs code editing, shell execution, Docker, tests, Git writes, or browser interaction not provided by Local AI.
+For each future implementation request, query the relevant Local AI project
+RAG first and inspect the cited evidence. Use Copilot SDK in VS Code only when
+the evidence is missing/stale or when the requested operation needs capabilities
+not present in Local AI. After the work, transfer only reusable, non-secret
+facts and verify retrieval against citations.
 
-This handoff is documentation for RAG. It does not fine-tune model weights, install tools, or provide an automatic handoff to Copilot. Ingesting tool knowledge does not grant tool permissions.
+This is a documented workflow, not an automatic model-to-model handoff. Local
+AI cannot invoke Copilot SDK, and Copilot does not automatically call the
+Local AI API.
 
-## Tools/resources used in the Copilot project sessions
+## History scope
 
-### Workspace tool APIs actually used
+The local session store exposed two matching project sessions: one from Nov
+17–19 with 29 recorded user messages, and one from Nov 20 with five recorded
+user messages. A cloud-history lookup for those records returned no additional
+matches. The resulting history and inventory are sanitized summaries, not
+verbatim transcripts and not a claim about inaccessible account history.
 
-- `view`: inspect project files.
-- `rg` and `glob`: search symbols and list project files.
-- `apply_patch`: make scoped source/documentation edits.
-- `bash`: run local CLI commands.
-- `multi_tool_use.parallel`: run independent inspections/checks in parallel.
-- `tool_search`: discover deferred browser capabilities; browser automation was not subsequently used.
-- `session_store_sql`: inspect session/model usage metadata.
-- `task_complete`: record completion.
+Private system/developer instructions, raw tool arguments, credentials, OTPs,
+JWTs, and account data are excluded. See
+[`projects/node-express-mongo-history.md`](projects/node-express-mongo-history.md)
+for the chronology and
+[`projects/node-express-mongo-inventory.md`](projects/node-express-mongo-inventory.md)
+for the service/tool reconciliation.
 
-### Command-line tools actually used
+## Tools and resources actually used
 
-- Node.js: JavaScript syntax checks and local HTTP/API integration checks.
-- npm: dependency and lockfile operations.
-- Docker and Docker Compose: image builds, service lifecycle, logs, status, and config validation.
-- Git: initialize repository, inspect state, stage changes, and create milestone commits.
-- curl: local service accessibility probes.
-- Basic shell utilities including `find`, `awk`, `cmp`, `diff`, `head`, `ls`, `cp`, and `rm`.
+### Copilot SDK / workspace tools
 
-The project also used its existing npm dependencies (`express`, `mongoose`, `bcryptjs`, `jsonwebtoken`) and Docker images (`node:22-alpine`, `mongo:latest`, `mongo-express:latest`). Registry access was used for package/image builds. No web pages or external documentation were fetched, and no secret values were transferred.
+Recorded tools used across the project sessions included:
 
-### Tools/agents actually used
+- Workspace inspection and search: `view`, `rg`, and `glob`.
+- Scoped edits: `apply_patch`.
+- Shell execution: `bash`.
+- Parallel tool invocation and deferred tool discovery:
+  `multi_tool_use.parallel` and `tool_search`.
+- Browser automation: Playwright page opening and `runPlaywrightCode` for
+  regression checks.
+- Session-history lookup: `session_store_sql`.
+- Clarification workflow: `ask_user`.
 
-- No MCP server was used in the Copilot implementation sessions.
-- No subagent or delegated coding agent was used.
-- The Copilot session had scoped local file-edit and command execution tools; these are not MCP servers and are not configured in Local AI.
+### Local command-line tools
 
-## What Local AI currently has
+- Node.js and npm for application checks and dependency operations.
+- Docker and Docker Compose for image builds, services, health, and integration
+  checks.
+- Java and Maven for Spring Boot build/tests.
+- Git for repository state and milestone work.
+- curl for local API/service probes.
+- Playwright for browser workflow regression.
 
-Local AI has project-scoped document ingestion and RAG through its authenticated project API, plus a restricted MCP server with read-only tools:
+These are capabilities used by the assistant in the project workspace; they
+are not Local AI MCP tools.
+
+### Agent and MCP activity
+
+- **No delegated coding/review agent was used** in the recorded Node project
+  implementation work.
+- **No MCP server was used** by Copilot to build the Node project.
+- No GitHub MCP or web documentation tool use was recorded for these
+  implementation tasks.
+- Local AI's `agents/restricted-agent/test_ollama.py` is an Ollama connectivity
+  test, not a coding agent.
+
+## Local AI capabilities and current gaps
+
+Local AI provides authenticated, project-scoped document RAG backed by SQLite,
+Qdrant, Ollama, and LangGraph, plus OpenAI-compatible project chat endpoints.
+Its restricted development MCP server is rooted at `~/local-ai/projects` and
+provides seven read-only tools:
 
 - `workspace_info`
 - `list_files`
@@ -52,39 +86,60 @@ Local AI has project-scoped document ingestion and RAG through its authenticated
 - `git_diff`
 - `git_log`
 
-The MCP workspace is `~/local-ai/projects`. These tools cannot write files, execute arbitrary shell commands, run project tests, build Docker images, or inspect arbitrary repositories outside that workspace. Project-document RAG does not invoke those MCP tools.
+The restricted MCP server does not expose a general file writer, shell,
+Docker/Compose, Maven, project test runner, browser/Playwright, Git commit/push,
+or coding-agent execution path. Project-document RAG does not invoke that MCP
+server because its shared workspace is not the uploaded project-document
+evidence boundary.
 
-## Capability gaps and policy
+The Local AI repository has no fine-tuning trainer or model-weight update path.
+Ingesting documents is RAG, not training. A sanitized SFT seed dataset is
+maintained separately at
+[`training/node-express-mongo-sft.jsonl`](training/node-express-mongo-sft.jsonl);
+it has not been used to change model weights.
 
-| Need | Copilot capability used | Local AI gap | Safe handling |
+## Capability matrix
+
+| Need | Used Copilot capability | Local AI gap | Safe handling |
 |---|---|---|---|
-| Read/edit files in the requested repository | `view`, `rg`, `glob`, `apply_patch` | MCP reads are restricted to `~/local-ai/projects`; no write/edit tool | Use Copilot for authorized changes; transfer non-secret results back as documents |
-| Run project checks | Bash with Node/npm, Docker Compose, Git, curl | No shell or test runner tool | Use Copilot/local terminal; record exact checks and results |
-| Browser interaction | None used in these tasks | No browser tool documented | Do not claim browser validation unless separately configured and used |
-| Delegate implementation | None used | No coding-agent workflow used | No agent transfer needed |
-| Connect to an MCP server | None used by Copilot | Local AI has its own restricted MCP server | Do not add or widen MCP access unless a specific requirement and security review justify it |
+| Read/search the requested repository | `view`, `rg`, `glob` | MCP root is limited to `~/local-ai/projects` | Keep repository access scoped to the authorized workspace |
+| Edit project files | `apply_patch` | No write/edit MCP tool | Use a separately authorized coding workflow |
+| Build and test | Bash with Node/npm, Docker Compose, Java/Maven, Git, curl | No general shell or project test runner | Record exact test commands/results |
+| Verify browser workflows | Playwright through browser tools | No browser tool documented | Do not claim browser verification without a run |
+| Delegate implementation | No delegated agent used | No coding-agent execution path established | Do not infer agent availability from the `agents/` directory |
+| Query and transfer project knowledge | Session history plus local project RAG | RAG is not a code executor or fine-tuning pipeline | Keep source citations and knowledge/model training distinct |
 
-Do not treat a RAG answer as code execution. Do not widen MCP filesystem access or add write/shell tools based only on documentation. Such capabilities require a separately scoped authorization/approval design.
+No broader MCP filesystem access or write/shell tools were added. The project
+handoff is available through the existing authenticated project RAG workflow.
 
-## Project knowledge transferred
+## Knowledge transfer and verification
 
-The related Node/Express/Mongo project handoff is indexed separately in Local AI project `node-express-mongo`. It covers architecture, routes, ports, OTP limits, Git milestones, environment setup, and corrections:
+Project-scoped documents are maintained under `knowledge/projects/`:
 
-- Missing `JWT_SECRET` caused the app to restart; require at least 32 bytes and keep the secret local.
-- Mongo Express listens on container port 8081; publish host 8082 to container 8081.
-- Host dependency installation failed with `EACCES`; Docker image build installed runtime packages.
-- `/` API health does not prove `/login` or `/registration` UI routes work.
-- Check MongoDB and server startup logs, not just whether a host TCP port is open.
-- Mobile OTP is mock-only; never return a real SMS passcode to clients.
+- `node-express-mongo.md`: current architecture, endpoint, and UI handoff.
+- `node-express-mongo-history.md`: sanitized synthesis of the available
+  conversations.
+- `node-express-mongo-inventory.md`: reconciled application and Local AI
+  service/tool inventories.
+- `training/node-express-mongo-sft.jsonl`: curated SFT seed data only.
 
-The local-first process, tool boundary, and fallback instructions are also documented in [`docs/AI_DEVELOPMENT_WORKFLOW.md`](../docs/AI_DEVELOPMENT_WORKFLOW.md).
+The project handoff is indexed in Local AI project
+`node-express-mongo` (`1061ec1b49284d1daf9aebe5c78fef23`). The Local AI API
+retrieval test requires `LOCAL_AI_API_KEY` and
+`LOCAL_AI_NODE_PROJECT_ID`. The general tool-handoff retrieval test uses
+`LOCAL_AI_KNOWLEDGE_PROJECT_ID`.
 
-## Transfer verification
-
-An opt-in test queries the project RAG and checks that a passing evidence response cites this document and recalls the fallback/tool-boundary information. Set `LOCAL_AI_KNOWLEDGE_PROJECT_ID` to the project containing this file and `LOCAL_AI_API_KEY` from the local secret store, then run:
+Run the opt-in retrieval checks from the Local AI repository root:
 
 ```bash
 .venv/bin/python -m pytest -q tests/test_knowledge_transfer.py
 ```
 
-On 2026-11-18 the first local-AI-first query cited `knowledge/local-ai-chat-history.md` and returned `evidence_status=passed`; it correctly reported read-only MCP tools and the lack of arbitrary repository editing/test execution, but had no evidence about knowledge-transfer verification. After adding and indexing this handoff, the opt-in retrieval test passed and the RAG query cited this document.
+The tests require a live Local AI API, an API key from the local secret store,
+and project IDs. They verify passing evidence and citations; they do not prove
+model correctness. The SFT JSONL format test is
+`tests/test_project_training_dataset.py`.
+
+The dataset is a small, curated seed, not a complete export or sufficient
+training corpus. No model weights, Ollama model, or runtime settings were
+changed.
